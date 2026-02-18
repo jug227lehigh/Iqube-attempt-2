@@ -1,0 +1,11 @@
+{
+  "version": "1.0",
+  "apis": [
+    {
+      "identifier": "fioprotocol",
+      "source": "@fioprotocol/v1.9#apxpa3ulx0y700e",
+      "integrity": "sha512-fMgU27rM0MkulKfmfhuXT9Offm05z0vqvh8NSSxGjTQRmdnEFV3qI51QUu7O4EnN2vZUlDh/k1Pn7kh+/Dri1A==",
+      "installerVersion": "6.1.2"
+    }
+  ]
+}

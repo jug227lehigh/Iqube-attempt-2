@@ -1,0 +1,37 @@
+//dave// //This script allows you to retrieve and reconfigure the data set into infinite cubes//
+//license MIT//
+const downloadFile = async () => {
+    const params = {
+        Bucket: bucketName,
+        Key: fileName
+    };
+
+    try {
+        const data = await s3.getObject(params).promise();
+        const jsonData = JSON.parse(data.Body.toString('utf-8'));
+
+        // Reconfigure data as needed
+        const reconfiguredData = jsonData.map(person => ({
+            iCube: {
+                personalInfo: {
+                    name: person.name,
+                    age: person.age,
+                },
+                socialMediaHandles: person.socialMedia,
+                preferences: person.shoppingPreference,
+                financialInfo: {
+                    income: person.incomeLevel,
+                }
+            }
+        }));
+
+        return reconfiguredData;
+    } catch (err) {
+        console.error(err);
+    }
+};
+
+downloadFile().then(reconfiguredData => {
+    fs.writeFileSync('reconfigured_data.json', JSON.stringify(reconfiguredData, null, 2));
+    console.log('Reconfigured data saved to reconfigured_data.json');
+});

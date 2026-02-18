@@ -1,0 +1,7 @@
+node_modules
+deployments
+out
+artifacts
+cache
+.env
+data/

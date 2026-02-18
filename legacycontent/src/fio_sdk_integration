@@ -1,0 +1,109 @@
+//dave// This script will use the fio protocol to manage user accounts using the fio.js naming convention
+//license MIT
+npm install @fioprotocol/fiojs
+
+//bash push through vsc recommended
+
+//initialize the fio sdk
+const { FIOSDK } = require('@fioprotocol/fiojs');
+require('dotenv').config();
+
+const privateKey = process.env.FIO_PRIVATE_KEY;
+const publicKey = process.env.FIO_PUBLIC_KEY;
+const apiUrl = 'https://fio.blockchain-api/mainnet';
+
+const fio = new FIOSDK(privateKey, publicKey, apiUrl);
+
+module.exports = fio;
+
+//register a new fio address for users
+const fio = require('./fio-sdk');
+
+const registerFioAddress = async (fioAddress, publicKey) => {
+    try {
+        const result = await fio.genericAction('registerFioAddress', {
+            fioAddress,
+            ownerPublicKey: publicKey,
+            maxFee: FIOSDK.SUFHashCode({ SUFs: 1000000000 })
+        });
+        console.log('FIO address registered:', result);
+    } catch (error) {
+        console.error('Error registering FIO address:', error);
+    }
+};
+
+// Example usage
+const newFioAddress = 'yourcustomaddress@domain';
+registerFioAddress(newFioAddress, publicKey);
+
+//Use the FIO Address to Access and Manage iCubes
+
+const express = require('express');
+const bodyParser = require('body-parser');
+const fio = require('./fio-sdk');
+const fs = require('fs');
+const crypto = require('crypto');
+
+const app = express();
+app.use(bodyParser.json());
+
+const generateData = (num) => {
+    // Your existing generateData function
+};
+
+const encryptData = (data) => {
+    const algorithm = 'aes-256-cbc';
+    const key = crypto.randomBytes(32);
+    const iv = crypto.randomBytes(16);
+
+    const cipher = crypto.createCipheriv(algorithm, Buffer.from(key), iv);
+    let encrypted = cipher.update(JSON.stringify(data));
+    encrypted = Buffer.concat([encrypted, cipher.final()]);
+
+    return {
+        iv: iv.toString('hex'),
+        encryptedData: encrypted.toString('hex'),
+        key: key.toString('hex')
+    };
+};
+
+const registerFioAddress = async (fioAddress, publicKey) => {
+    try {
+        const result = await fio.genericAction('registerFioAddress', {
+            fioAddress,
+            ownerPublicKey: publicKey,
+            maxFee: FIOSDK.SUFHashCode({ SUFs: 1000000000 })
+        });
+        return result;
+    } catch (error) {
+        throw error;
+    }
+};
+
+app.post('/signup', async (req, res) => {
+    const { fioAddress, publicKey } = req.body;
+    try {
+        await registerFioAddress(fioAddress, publicKey);
+        res.status(200).send('FIO address registered successfully.');
+    } catch (error) {
+        res.status(500).send(`Error registering FIO address: ${error.message}`);
+    }
+});
+
+app.post('/manage-cube', async (req, res) => {
+    const { fioAddress, publicKey } = req.body;
+    // Authenticate user with FIO address (assuming the FIO address is registered)
+
+    // Generate, reconfigure, and encrypt data cubes
+    const data = generateData(100);
+    const encryptedData = encryptData(data);
+
+    fs.writeFileSync(`./data/${fioAddress}.json`, JSON.stringify(encryptedData, null, 2));
+    res.status(200).send('Data cube managed and encrypted successfully.');
+});
+
+app.listen(3000, () => {
+    console.log('Server is running on port 3000');
+});
+
+//
